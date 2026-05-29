@@ -84,22 +84,15 @@ const floaters = [];    // uçan puan yazıları
 let combo = 0;
 let comboTimer = 0;
 
-// ---- Basit ses (Web Audio) ----
-let audioCtx = null;
+// ---- Ses: birleşince ablam sesi çalar ----
 let muted = localStorage.getItem("meyve_muted") === "1";
+const mergeSound = new Audio("merge.mp3");
+mergeSound.preload = "auto";
 function pop(tier) {
   if (muted) return;
   try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const o = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    o.type = "sine";
-    o.frequency.value = 320 + tier * 55;   // büyük top → tiz değil, hoş bir yükseliş
-    g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.25, audioCtx.currentTime + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.18);
-    o.connect(g); g.connect(audioCtx.destination);
-    o.start(); o.stop(audioCtx.currentTime + 0.2);
+    mergeSound.currentTime = 0;   // arka arkaya birleşmede baştan çal
+    mergeSound.play().catch(() => {});
   } catch (e) {}
 }
 
